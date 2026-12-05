@@ -1,2 +1,116 @@
-# parrot-in-browser
-Parrot OS 7 (64-bit) command line that runs inside a browser tab. Unofficial build for teaching.
+# Parrot OS in a browser tab
+
+Open https://cuny-devharsh.github.io/parrot-in-browser/ and a 64-bit Parrot OS
+command line starts inside the page. There is no account, no install and no
+time limit. The machine runs on the visitor's own computer. No server takes
+part after the files are downloaded.
+
+This is an unofficial build for teaching. The Parrot project did not make it
+and does not endorse it.
+
+## What the machine is
+
+- Parrot OS 7 (echo), 64-bit. The system starts from the official
+  `parrotsec/core` Docker image and installs every package from Parrot's own
+  archive, deb.parrot.sh.
+- The Parrot kernel (`linux-image-amd64` from the same archive).
+- QEMU 8.2.0 compiled to WebAssembly emulates the processor. The source is
+  https://github.com/ktock/qemu-wasm plus the three patches in
+  `browser-vm64/qemu/patches/`.
+- 512 MB of memory. The account is `user`, the password is `parrot`, and
+  `sudo` does not ask for it.
+- Tools: gdb, strace, ltrace, binutils, radare2, yara, readpe, upx, gcc, g++,
+  Java (JDK), Python 3 with pandas, numpy, matplotlib and flask, nmap, tshark,
+  tcpdump, OpenSSH, Apache, nftables, iptables, OpenSSL, GnuPG, John the
+  Ripper, hydra, aircrack-ng, sqlmap, nikto, snort, freeradius and the
+  wordlists package. Run `lab-info` in the machine for the list.
+- The folder `~/labs` is shared with the page. The buttons Send a file, Get a
+  file and Save my files work on that folder. Saved files stay in the browser
+  on that computer.
+
+## What it is not
+
+- Not the Parrot desktop. There is no graphical screen, so tools that need
+  one are left out. Metasploit and Burp Suite are left out too, because they
+  need more memory and disk space than this machine has.
+- No internet inside the machine. Tools that scan or attack work against the
+  practice targets on the machine itself. Run `lab-targets` to start them.
+- Not fast. The processor is emulated in software. A debugger or the Java
+  compiler needs from half a minute to two minutes to start.
+- Not always stable. During long, heavy work the machine can stop responding.
+  Press Start over, and press Save my files often.
+- systemd does not run. A small init starts the machine, and a shell script
+  named `systemctl` starts, stops and reports on services such as `ssh` and
+  `apache2`. The real program is kept as `/usr/bin/systemctl.systemd`.
+- `python3` is a small client that hands the script to a Python that already
+  has the data libraries loaded, so a script starts in about a second.
+  `LAB_PY=cold python3` runs the plain interpreter.
+- `hashcat` is a front end that runs the same attack with John the Ripper.
+  The real hashcat needs a graphics card or a fast processor, and a tab has
+  neither.
+
+## Why there is no 32-bit machine
+
+Parrot no longer publishes 32-bit packages. On December 5, 2026 the i386
+package index of Parrot 7 (echo) on deb.parrot.sh held only packages that are
+the same on every processor, and none built for i386. The official Docker
+images are for amd64 and arm64 only. A 32-bit machine would have to be Debian
+with Parrot's look, not Parrot OS.
+
+## How the site is built
+
+`.github/workflows/pages.yml` does all of it on GitHub:
+
+1. Gets QEMU. It first looks for a build kept in this repository's releases,
+   then for the same build in CUNY-devharsh/cyber-labs-kali64, which uses the
+   same QEMU files. If neither exists it builds QEMU from source with
+   `browser-vm64/qemu/build-qemu.sh`. That takes about half an hour.
+2. Builds the system image from `browser-vm64/Dockerfile`.
+3. Turns the image into one read-only disk and cuts it into 1 MB pieces. The
+   page downloads a piece only when the machine reads it.
+4. Starts the machine once, checks the tools, and saves the running state.
+   The page loads that state, so a visitor never waits for a boot.
+5. Publishes `docs/` together with the machine files as the Pages site.
+
+The workflow runs on a push that changes `docs/`, `browser-vm64/` or the
+workflow file. To rebuild with Parrot's newest packages, open Actions, choose
+Publish Parrot in a tab, press Run workflow and tick Build the machine again.
+
+One-time setup: Settings, Pages, Build and deployment, Source: GitHub Actions.
+
+## Build it on your own computer
+
+You need Docker, Node.js, Python 3 and `squashfs-tools` on Linux.
+
+```
+bash browser-vm64/build.sh site
+cp docs/* site/
+```
+
+Then serve the `site` folder with a web server that sends these two headers,
+or let the page's service worker add them:
+
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `docs/index.html`, `docs/vm64.js` | The page and the code that starts QEMU and connects the terminal |
+| `docs/lab-disk.js` | Reads the disk in pieces while the machine runs |
+| `docs/sw.js` | Service worker that adds the two headers GitHub Pages does not send |
+| `browser-vm64/Dockerfile` | The Parrot system image |
+| `browser-vm64/rootfs/` | The small init, the `systemctl` script and the helper commands |
+| `browser-vm64/qemu/` | The QEMU build for the browser and its patches |
+| `browser-vm64/build.sh` | Builds everything the page needs into a site folder |
+| `browser-vm64/make-state.py` | Starts the machine once, checks it and saves its state |
+
+## Credits
+
+Parrot OS is made by the Parrot project (https://parrotsec.org). QEMU is free
+software under the GNU General Public License, version 2. The browser port of
+QEMU is by Kohei Tokunaga (ktock/qemu-wasm). The terminal is xterm.js with
+xterm-pty. Unpacking uses fflate.

@@ -1,0 +1,141 @@
+# Builds Parrot OS for the browser tab and publishes it as this repository's
+# GitHub Pages site.
+#
+#   docs/           the page
+#   browser-vm64/   the machine: a Dockerfile on the official Parrot image, the
+#                   QEMU build, and the scripts that turn both into site files
+#
+# One-time setup in this repository: Settings, Pages, Build and deployment,
+# Source: GitHub Actions.
+#
+# When it runs:
+#   - on a push that changes docs/, browser-vm64/ or this file
+#   - when you press Run workflow on the Actions page. Tick "Build the machine
+#     again" there to pick up Parrot's newest packages.
+#
+# QEMU and the machine image are each built once for a given set of source
+# files and kept as release files in this repository, so a change to the page
+# alone publishes in about two minutes.
+name: Publish Parrot in a tab
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "browser-vm64/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: "Build the machine again (newest Parrot packages)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # The 64-bit Kali machine uses the same QEMU build. If this repository has
+  # no QEMU build yet, the one kept there is used when it was made from the
+  # same files. Otherwise QEMU is built here, which takes about 25 minutes.
+  QEMU_DONOR_REPOSITORY: CUNY-devharsh/cyber-labs-kali64
+  QEMU_DONOR_PREFIX: kali-browser64-qemu
+  QEMU_DONOR_FILE: kali-browser64-qemu.tar
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: write          # to store the builds as release files
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGE_FILE: parrot-image.tar
+      QEMU_FILE: parrot-qemu.tar
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Name this build
+        id: plan
+        run: |
+          image_hash="${{ hashFiles('browser-vm64/**') }}"
+          qemu_hash="${{ hashFiles('browser-vm64/qemu/**') }}"
+          page_hash="${{ hashFiles('docs/**') }}"
+          echo "build_id=${image_hash:0:16}-${page_hash:0:16}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=parrot-image-${image_hash:0:16}" >> "$GITHUB_OUTPUT"
+          echo "qemu_tag=parrot-qemu-${qemu_hash:0:16}" >> "$GITHUB_OUTPUT"
+          echo "donor_tag=${QEMU_DONOR_PREFIX}-${qemu_hash:0:16}" >> "$GITHUB_OUTPUT"
+          mkdir -p "$GITHUB_WORKSPACE/site" "$RUNNER_TEMP/qemu-out"
+      - name: Look for a machine image built from these files
+        id: image
+        run: |
+          if [ "${{ inputs.fresh }}" != "true" ] && gh release download "${{ steps.plan.outputs.image_tag }}" --repo "$GITHUB_REPOSITORY" --pattern "$IMAGE_FILE" --dir "$RUNNER_TEMP"; then
+            tar -xf "$RUNNER_TEMP/$IMAGE_FILE" -C "$GITHUB_WORKSPACE/site"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Look for a QEMU build made from these files
+        id: qemu
+        if: steps.image.outputs.found != 'true'
+        run: |
+          if gh release download "${{ steps.plan.outputs.qemu_tag }}" --repo "$GITHUB_REPOSITORY" --pattern "$QEMU_FILE" --dir "$RUNNER_TEMP"; then
+            tar -xf "$RUNNER_TEMP/$QEMU_FILE" -C "$RUNNER_TEMP/qemu-out"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif gh release download "${{ steps.plan.outputs.donor_tag }}" --repo "$QEMU_DONOR_REPOSITORY" --pattern "$QEMU_DONOR_FILE" --dir "$RUNNER_TEMP"; then
+            tar -xf "$RUNNER_TEMP/$QEMU_DONOR_FILE" -C "$RUNNER_TEMP/qemu-out"
+            rm -f "$RUNNER_TEMP/$QEMU_DONOR_FILE"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build QEMU for the browser
+        if: steps.image.outputs.found != 'true' && steps.qemu.outputs.found != 'true'
+        run: |
+          LAB_WORK="$RUNNER_TEMP/work64" bash browser-vm64/qemu/build-qemu.sh "$RUNNER_TEMP/qemu-out"
+          tar -cf "$RUNNER_TEMP/$QEMU_FILE" -C "$RUNNER_TEMP/qemu-out" web bios native commit
+          gh release create "${{ steps.plan.outputs.qemu_tag }}" "$RUNNER_TEMP/$QEMU_FILE" --repo "$GITHUB_REPOSITORY" \
+            --title "Parrot in a tab: QEMU build" \
+            --notes "QEMU for the browser and for the build computer, made by the Publish Parrot in a tab workflow from browser-vm64/qemu/. The source and the changes are named in web/SOURCE.txt inside the file."
+          # Make room for the next step.
+          docker image rm lab/qemu-wasm-build lab/qemu-native-build || true
+          docker builder prune --all --force || true
+      - name: Build the machine image
+        if: steps.image.outputs.found != 'true'
+        run: |
+          rm -f "$RUNNER_TEMP/$QEMU_FILE"
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools
+          LAB_WORK="$RUNNER_TEMP/work64" LAB_QEMU_OUT="$RUNNER_TEMP/qemu-out" bash browser-vm64/build.sh "$GITHUB_WORKSPACE/site"
+          tar -cf "$RUNNER_TEMP/$IMAGE_FILE" -C "$GITHUB_WORKSPACE/site" qemu xterm xterm-pty fflate image
+          gh release delete "${{ steps.plan.outputs.image_tag }}" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create "${{ steps.plan.outputs.image_tag }}" "$RUNNER_TEMP/$IMAGE_FILE" --repo "$GITHUB_REPOSITORY" \
+            --title "Parrot in a tab: machine image" \
+            --notes "Built by the Publish Parrot in a tab workflow from browser-vm64/. The site uses this image until those files change or the workflow is run with Build the machine again."
+      - name: Put the page beside the machine
+        run: |
+          rm -f "$RUNNER_TEMP/$IMAGE_FILE"
+          cp docs/index.html docs/vm64.js docs/sw.js docs/lab-disk.js docs/styles.css docs/vm.css docs/favicon.svg site/
+          echo "${{ steps.plan.outputs.build_id }}" > site/build-id.txt
+          touch site/.nojekyll
+          test -s site/image/info.json && test -s site/qemu/qemu-system-x86_64.wasm.gz
+          python3 -c "import json; d = json.load(open('site/image/info.json')); d['disk']['empty'] = len(d['disk']['empty']); print(json.dumps(d, indent=1))"
+          du -sh site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

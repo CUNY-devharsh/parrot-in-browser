@@ -1,0 +1,15 @@
+#!/bin/sh
+# Shows what this machine is.
+. /etc/os-release
+echo "Machine   Parrot OS in this tab, 64-bit"
+echo "System    ${PRETTY_NAME:-Parrot} ($(dpkg --print-architecture))"
+echo "Kernel    $(uname -sr) $(uname -m)"
+echo "Emulator  QEMU compiled to WebAssembly, in your browser"
+echo "Memory    $(free -m | awk '/Mem:/{print $2" MB total, "$7" MB free"}')"
+echo "Network   none"
+echo "Files     ~/labs is shared with the page: Send a file, Get a file, Save my files"
+echo "Tools     gdb strace ltrace objdump readelf strings upx r2 yara readpe, gcc g++ java javac python3 (pandas numpy matplotlib flask)"
+echo "          nmap tshark tcpdump ssh apache2 nft iptables openssl gpg john hydra aircrack-ng. Run lab-targets for practice targets"
+echo "Python    python3 starts with pandas, numpy, matplotlib and flask already loaded,"
+echo "          so a script starts in about a second. LAB_PY=cold python3 uses a fresh one"
+echo "Slow      tshark needs about 2 minutes to start here. tcpdump starts in seconds"

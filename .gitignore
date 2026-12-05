@@ -1,0 +1,9 @@
+# Made by browser-vm64/build.sh. The workflow builds them and publishes them
+# with GitHub Pages. They do not belong in the repository.
+/docs/qemu/
+/docs/xterm/
+/docs/xterm-pty/
+/docs/fflate/
+/docs/image/
+/browser-vm64/work/
+__pycache__/
