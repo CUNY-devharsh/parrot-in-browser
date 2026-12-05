@@ -8,6 +8,9 @@ part after the files are downloaded.
 This is an unofficial build for teaching. The Parrot project did not make it
 and does not endorse it.
 
+The machine is also listed with the other lab machines on the Cyber Labs
+page, https://cuny-devharsh.github.io/cyber-labs/.
+
 ## What the machine is
 
 - Parrot OS 7 (echo), 64-bit. The system starts from the official
@@ -51,10 +54,10 @@ and does not endorse it.
 
 ## Why there is no 32-bit machine
 
-Parrot no longer publishes 32-bit packages. On December 5, 2026 the i386
-package index of Parrot 7 (echo) on deb.parrot.sh held only packages that are
-the same on every processor, and none built for i386. The official Docker
-images are for amd64 and arm64 only. A 32-bit machine would have to be Debian
+Parrot no longer publishes 32-bit packages. The i386 package index of Parrot 7
+(echo) on deb.parrot.sh, in the release dated December 4, 2026, holds only
+packages that are the same on every processor, and none built for i386. The
+official Docker images are for amd64 and arm64 only. A 32-bit machine would have to be Debian
 with Parrot's look, not Parrot OS.
 
 ## How the site is built
