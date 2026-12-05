@@ -110,6 +110,9 @@ Cross-Origin-Embedder-Policy: require-corp
 | `browser-vm64/qemu/` | The QEMU build for the browser and its patches |
 | `browser-vm64/build.sh` | Builds everything the page needs into a site folder |
 | `browser-vm64/make-state.py` | Starts the machine once, checks it and saves its state |
+| `LICENSE` | GNU General Public License, version 2 |
+| `CITATION.cff` | How to cite this repository, and the work it builds on |
+| `THIRD-PARTY-NOTICES.md` | Software by other people in the machine and on the site, with licenses |
 
 ## Credits
 
@@ -117,3 +120,26 @@ Parrot OS is made by the Parrot project (https://parrotsec.org). QEMU is free
 software under the GNU General Public License, version 2. The browser port of
 QEMU is by Kohei Tokunaga (ktock/qemu-wasm). The terminal is xterm.js with
 xterm-pty. Unpacking uses fflate.
+
+The full list, with the maker and the license of each piece, is in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## License
+
+Copyright (C) 2026 Devharsh Trivedi
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The full text is in [LICENSE](LICENSE). The short name of this license is `GPL-2.0-or-later`.
+
+This license covers the files written for this project. The machines and the published site also contain software by other people, under their own licenses. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists it.
+
+## How to cite
+
+Press Cite this repository on the GitHub page of this repository. GitHub builds the citation from [CITATION.cff](CITATION.cff). That file also lists the work this project builds on.
+
+In plain text:
+
+Devharsh Trivedi. Parrot OS in a browser tab. 2026. https://github.com/CUNY-devharsh/parrot-in-browser

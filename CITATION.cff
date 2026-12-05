@@ -1,0 +1,89 @@
+# How to cite this repository. GitHub reads this file for its Cite this repository button.
+cff-version: 1.2.0
+message: "If you use this work, please cite it with the details in this file."
+type: software
+title: "Parrot OS in a browser tab"
+abstract: >-
+  Parrot OS 7, 64-bit, as a command line machine that runs inside a browser
+  tab. The system is built from the official Parrot image and package archive
+  and runs on QEMU compiled to WebAssembly. An unofficial build for teaching.
+authors:
+  - family-names: Trivedi
+    given-names: Devharsh
+    affiliation: "LaGuardia Community College (CUNY)"
+    orcid: "https://orcid.org/0000-0001-6374-7249"
+repository-code: "https://github.com/CUNY-devharsh/parrot-in-browser"
+url: "https://cuny-devharsh.github.io/parrot-in-browser/"
+license: GPL-2.0-or-later
+date-released: "2026-12-04"
+keywords:
+  - cybersecurity education
+  - virtual lab
+  - Parrot OS
+  - WebAssembly
+  - QEMU
+# Work this project builds on.
+references:
+  - type: conference-paper
+    title: "QEMU, a Fast and Portable Dynamic Translator"
+    authors:
+      - family-names: Bellard
+        given-names: Fabrice
+    collection-title: "2005 USENIX Annual Technical Conference (USENIX ATC 05)"
+    collection-type: proceedings
+    conference:
+      name: "2005 USENIX Annual Technical Conference, FREENIX Track"
+      city: Anaheim
+      region: CA
+      country: US
+    publisher:
+      name: "USENIX Association"
+    year: 2005
+    start: 41
+    end: 46
+    url: "https://www.usenix.org/conference/2005-usenix-annual-technical-conference/qemu-fast-and-portable-dynamic-translator"
+  - type: software
+    title: QEMU
+    authors:
+      - name: "Fabrice Bellard and the QEMU team"
+    license: GPL-2.0-only
+    url: "https://www.qemu.org/"
+    repository-code: "https://gitlab.com/qemu-project/qemu"
+    notes: "The emulator as a whole is under the GNU General Public License, version 2. Some files carry other compatible licenses."
+  - type: software
+    title: "QEMU Wasm"
+    authors:
+      - family-names: Tokunaga
+        given-names: Kohei
+    license: GPL-2.0-only
+    repository-code: "https://github.com/ktock/qemu-wasm"
+    commit: 0ef7b4e2814b231705d8371dd7997f5b72e70baf
+    notes: "QEMU 8.2.0 patched to run inside a web browser. The 64-bit machines are built from this commit."
+  - type: software
+    title: "xterm.js"
+    authors:
+      - name: "The xterm.js authors"
+    license: MIT
+    version: "6.0.0"
+    repository-code: "https://github.com/xtermjs/xterm.js"
+  - type: software
+    title: xterm-pty
+    authors:
+      - family-names: Endoh
+        given-names: Yusuke
+    license: MIT
+    version: "0.10.1"
+    repository-code: "https://github.com/mame/xterm-pty"
+  - type: software
+    title: fflate
+    authors:
+      - family-names: Barrett
+        given-names: Arjun
+    license: MIT
+    version: "0.8.3"
+    repository-code: "https://github.com/101arrowz/fflate"
+  - type: software
+    title: "Parrot OS"
+    authors:
+      - name: "Parrot Security"
+    url: "https://parrotsec.org/"
