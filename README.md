@@ -56,8 +56,10 @@ state). Two Parrot tabs passed 17 of 17 checks: ping by address and by name as
 the normal user, `sudo nmap` and `curl` against `lab-targets` on the other
 machine, one save for each tab, Start over. One tab of each kind of machine
 passed 24 of 24 checks. A Parrot machine in a hidden tab answered 21 of 21
-rounds of pings in 6 and a half minutes. Not tested yet: the published site,
-the build in the workflow, and browsers other than Chrome.
+rounds of pings in 6 and a half minutes. On the published sites, on December
+17, 2026 (UTC), after the workflow had built the machine: two Parrot tabs
+passed 17 of 17 checks, and one tab of each kind of machine passed 24 of 24.
+Browsers other than Chrome are not tested.
 
 ## What it is not
 
