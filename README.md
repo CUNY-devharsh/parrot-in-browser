@@ -31,13 +31,43 @@ page, https://cuny-devharsh.github.io/cyber-labs/.
   file and Save my files work on that folder. Saved files stay in the browser
   on that computer.
 
+## The network between tabs
+
+This machine has a network card, and so have the two Kali machines of
+[Cyber Labs](https://cuny-devharsh.github.io/cyber-labs/) that run in a tab.
+All of them that are open in the same browser share one private network,
+10.0.0.0/24, and can ping, scan and sign in to each other. The first machine
+that opens is 10.0.0.1 (`machine1`), the second is 10.0.0.2 (`machine2`). The
+line under the buttons shows the address of this machine and the other
+machines that are open. Nothing leaves the computer, and there is no route to
+the internet.
+
+How it works: QEMU gives the machine a virtio network card whose other end is
+a socket. Emscripten turns that socket into a WebSocket on the page, and the
+page puts its own object (`TabLink` in `docs/vm64.js`) in the place of that
+WebSocket. `TabLink` moves every Ethernet frame to a BroadcastChannel that the
+tabs of this browser share, and back. The page sends the machine its number
+when the tab opens, and `lab-start` gives the card its address. The README of
+the Cyber Labs repository describes the whole network.
+
+Tested on December 16, 2026 in Chrome 153 on Linux, against a local copy of
+the sites and a local run of the last two build steps (disk image and saved
+state). Two Parrot tabs passed 17 of 17 checks: ping by address and by name as
+the normal user, `sudo nmap` and `curl` against `lab-targets` on the other
+machine, one save for each tab, Start over. One tab of each kind of machine
+passed 24 of 24 checks. A Parrot machine in a hidden tab answered 21 of 21
+rounds of pings in 6 and a half minutes. Not tested yet: the published site,
+the build in the workflow, and browsers other than Chrome.
+
 ## What it is not
 
 - Not the Parrot desktop. There is no graphical screen, so tools that need
   one are left out. Metasploit and Burp Suite are left out too, because they
   need more memory and disk space than this machine has.
 - No internet inside the machine. Tools that scan or attack work against the
-  practice targets on the machine itself. Run `lab-targets` to start them.
+  practice targets on the machine itself, or against another lab machine that
+  is open in a tab of the same browser (see The network between tabs). Run
+  `lab-targets` to start the targets.
 - Not fast. The processor is emulated in software. A debugger or the Java
   compiler needs from half a minute to two minutes to start.
 - Not always stable. During long, heavy work the machine can stop responding.

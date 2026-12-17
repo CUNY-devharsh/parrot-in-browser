@@ -114,6 +114,7 @@ info = {
     "qemu_source": "https://github.com/ktock/qemu-wasm/tree/" + commit,
     "qemu_changes": "https://github.com/CUNY-devharsh/parrot-in-browser/tree/main/browser-vm64/qemu",
     "qemu_args": facts["qemu_args"],
+    "network": bool(facts.get("network")),
     "ready_text": facts["ready_text"],
     "prompt_text": facts["prompt_text"],
     "files": files,
