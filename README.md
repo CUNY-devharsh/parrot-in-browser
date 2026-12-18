@@ -61,6 +61,30 @@ rounds of pings in 6 and a half minutes. On the published sites, on December
 passed 17 of 17 checks, and one tab of each kind of machine passed 24 of 24.
 Browsers other than Chrome are not tested.
 
+## The cyberchef command
+
+The machine has a `cyberchef` command: the 506 operations of CyberChef 11.7.0 in its terminal, next to the Linux tools.
+
+```
+echo hello | cyberchef to-base64
+to-base64 -s hello                      every operation is also a command of its own
+cyberchef ops aes decrypt               find an operation
+cyberchef unzip -i a.zip -x folder      files of the machine go in and out
+cyberchef                               how it works
+```
+
+The machine cannot run CyberChef itself. The command hands each call to the page, and the page runs it with the code and the CyberChef of the [CTF Terminal](https://github.com/CUNY-devharsh/ctf-terminal), a site beside this one at the same web address. Nothing leaves the browser.
+
+- The page loads one script from that site, `ctf-terminal/lab/lab-machine.js`: the last script tag of `docs/index.html`. CyberChef itself loads with the first call. The CTF Terminal site must be published under the same account. Without it the command says, after 20 seconds, that the page did not answer.
+- The command is a Perl script in the image, `browser-vm64/rootfs/usr/local/bin/cyberchef`. It is a copy of `docs/lab/cyberchef` of the CTF Terminal, and the two must stay the same.
+- Every operation has a link in `/usr/local/games`, the last folder of the search path, so a Linux program of the same name runs first: `gzip` is Linux, and `cyberchef gzip` is the operation.
+- The calls travel through the folder `~/labs/.cyberchef`. Save my files and Get a file leave it out.
+- `http-request` and `dns-over-https` are refused. The machine has no network, and a program inside it must not get one through its page.
+
+One call takes two to three seconds, because every program start is slow in an emulated machine. The CTF Terminal answers at once and is the better place for long decoding work. The README of [cyber-labs](https://github.com/CUNY-devharsh/cyber-labs) says more about how the command is put together.
+
+Tested on December 17, 2026 in Chrome 153 on Linux, against a local copy of the sites served from one address, with the machine built from the files of this repository: 21 of 21 checks in the terminal of the machine (pipes, files in and out, 20,000 random bytes there and back, 80 calls one after the other, six at once). The network between the three kinds of machine still passed 24 of 24 with the new script on every page. Not tested: the published site (these results are from before the release), Firefox, Safari and Edge.
+
 ## What it is not
 
 - Not the Parrot desktop. There is no graphical screen, so tools that need
