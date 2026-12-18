@@ -83,7 +83,9 @@ The machine cannot run CyberChef itself. The command hands each call to the page
 
 One call takes two to three seconds, because every program start is slow in an emulated machine. The CTF Terminal answers at once and is the better place for long decoding work. The README of [cyber-labs](https://github.com/CUNY-devharsh/cyber-labs) says more about how the command is put together.
 
-Tested on December 17, 2026 in Chrome 153 on Linux, against a local copy of the sites served from one address, with the machine built from the files of this repository: 21 of 21 checks in the terminal of the machine (pipes, files in and out, 20,000 random bytes there and back, 80 calls one after the other, six at once). The network between the three kinds of machine still passed 24 of 24 with the new script on every page. Not tested: the published site (these results are from before the release), Firefox, Safari and Edge.
+Tested on December 17, 2026 in Chrome 153 on Linux, against a local copy of the sites served from one address, with the machine built from the files of this repository: 21 of 21 checks in the terminal of the machine (pipes, files in and out, 20,000 random bytes there and back, 80 calls one after the other, six at once). The network between the three kinds of machine still passed 24 of 24 with the new script on every page.
+
+Tested again on December 18, 2026, after the release, on the published site in Chrome 153 on Linux: 21 of 21 checks, and one call took 2.0 to 2.2 seconds. The command answered 24 seconds after the page was opened, on a test computer in a data center. Not tested: the network between this machine and the others after this change on the published sites, Firefox, Safari and Edge.
 
 ## What it is not
 
