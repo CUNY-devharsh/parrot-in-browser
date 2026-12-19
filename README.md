@@ -85,7 +85,9 @@ One call takes two to three seconds, because every program start is slow in an e
 
 Tested on December 17, 2026 in Chrome 153 on Linux, against a local copy of the sites served from one address, with the machine built from the files of this repository: 21 of 21 checks in the terminal of the machine (pipes, files in and out, 20,000 random bytes there and back, 80 calls one after the other, six at once). The network between the three kinds of machine still passed 24 of 24 with the new script on every page.
 
-Tested again on December 18, 2026, after the release, on the published site in Chrome 153 on Linux: 21 of 21 checks, and one call took 2.0 to 2.2 seconds. The command answered 24 seconds after the page was opened, on a test computer in a data center. Not tested: the network between this machine and the others after this change on the published sites, Firefox, Safari and Edge.
+Tested again on December 18, 2026, after the release, on the published site in Chrome 153 on Linux: 21 of 21 checks, and one call took 2.0 to 2.2 seconds. The command answered 24 seconds after the page was opened, on a test computer in a data center. Not tested: the network between this machine and the others after this change on the published sites.
+
+Browsers, tested on December 19, 2026 on Linux: in Edge 159 the machine passed 19 of 19 checks of the short test in the second run. In the first run it stopped answering once, as it sometimes does in Chrome too. The machine was not run in Firefox or in WebKit, the engine of Safari, because the 64-bit Kali, which has the same emulator, has trouble there: in Firefox it ran at about half its speed and stopped once with the browser out of memory for the emulator's compiled modules, and in WebKit the memory of the browser grew by about 300 MB every ten seconds of work. So this machine is for Chrome and Edge, and its page now says so to a visitor who comes with Firefox or Safari. The README of [cyber-labs](https://github.com/CUNY-devharsh/cyber-labs) has the table for all the machines.
 
 ## What it is not
 

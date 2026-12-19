@@ -415,11 +415,20 @@
     sayHello();
   }
 
+  /* Chrome and Edge run the machine well. In Firefox and in WebKit, the engine of Safari, the emulator has
+     trouble with the many small compiled modules it makes: the README says what the tests showed. */
+  (function () {
+    var ua = navigator.userAgent, firefox = /Firefox\//.test(ua), safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua), box = document.getElementById("browser-note");
+    if (!box || (!firefox && !safari)) return;
+    box.innerHTML = (firefox ? "In Firefox this machine runs at about half its speed, and it can stop after some minutes of heavy work." : "In Safari the memory use of this machine can grow fast, and the browser may close the tab.") + " It runs best in Chrome or Edge. " + 'The <a href="/cyber-labs/kali-browser/">32-bit Kali</a> and the <a href="/ctf-terminal/">CTF Terminal</a> work in every current browser.';
+    box.hidden = false;
+  })();
+
   /* ---------- start ---------- */
   function start(isolated) {
     if (!isolated) {
       fail("This browser did not allow the 64-bit machine to start.");
-      note.textContent = "Open the page in a normal (not private) window of a current Chrome, Edge, Firefox or Safari.";
+      note.textContent = "Open the page in a normal (not private) window of a current Chrome or Edge.";
       return;
     }
     var files = {}, saved = null, wasm = null, state = null;
@@ -563,7 +572,7 @@
   window.addEventListener("beforeunload", function (e) { if (running && dirty) { e.preventDefault(); e.returnValue = ""; } });
 
   /* ---------- go ---------- */
-  if (!window.WebAssembly || !window.DecompressionStream) { fail("This browser cannot run the machine. Use a current Chrome, Edge, Firefox or Safari."); return; }
+  if (!window.WebAssembly || !window.DecompressionStream) { fail("This browser cannot run the machine. Use a current Chrome or Edge."); return; }
   fetch("image/info.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("missing"); return r.json(); })
     .then(function (data) {
