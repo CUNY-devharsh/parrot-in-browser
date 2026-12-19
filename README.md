@@ -89,6 +89,8 @@ Tested again on December 18, 2026, after the release, on the published site in C
 
 Browsers, tested on December 19, 2026 on Linux: in Edge 159 the machine passed 19 of 19 checks of the short test in the second run. In the first run it stopped answering once, as it sometimes does in Chrome too. The machine was not run in Firefox or in WebKit, the engine of Safari, because the 64-bit Kali, which has the same emulator, has trouble there: in Firefox it ran at about half its speed and stopped once with the browser out of memory for the emulator's compiled modules, and in WebKit the memory of the browser grew by about 300 MB every ten seconds of work. So this machine is for Chrome and Edge, and its page now says so to a visitor who comes with Firefox or Safari. The README of [cyber-labs](https://github.com/CUNY-devharsh/cyber-labs) has the table for all the machines.
 
+After this change was published, the short test passed again on the published site in Chrome: 19 of 19, and one call took 1.6 to 2.0 seconds. The note showed in Firefox and in WebKit, and not in Chrome.
+
 ## What it is not
 
 - Not the Parrot desktop. There is no graphical screen, so tools that need
