@@ -50,6 +50,13 @@ tabs of this browser share, and back. The page sends the machine its number
 when the tab opens, and `lab-start` gives the card its address. The README of
 the Cyber Labs repository describes the whole network.
 
+`lab-start` also adds a second route for the machine's own address on `lo`.
+Without it a scan of the machine's own address by `sudo nmap` showed every
+port as filtered and took minutes: nmap sends that scan through a socket tied
+to `lo`, and Linux keeps the route for the address on the network card. This
+was tried by hand in the published 64-bit Kali on December 19, 2026 (UTC). The
+machine image with the changed `lab-start` is built by the workflow.
+
 Tested on December 16, 2026 in Chrome 153 on Linux, against a local copy of
 the sites and a local run of the last two build steps (disk image and saved
 state). Two Parrot tabs passed 17 of 17 checks: ping by address and by name as
