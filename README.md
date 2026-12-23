@@ -119,6 +119,8 @@ What was changed, in short. The README of [cyber-labs](https://github.com/CUNY-d
 
 With these changes this machine, the 64-bit Kali and the CTF Terminal ran together in one browser on the test computer with 8 GB and passed the 15 network checks between them.
 
+On the published site, after the workflow rebuilt the image on December 23, 2026 (image `e3a1185fe924538a`), in Chrome 159 on the same test computer: the machine ran 25 seconds after the page opened, the tab held 1,128 MB after the start and 1,386 MB after the eight tasks, the idle machine used 9 % of one core at first and 7 % later, and the eight tasks took 182 seconds. Parrot OS, the 64-bit Kali and the CTF Terminal in one browser passed 15 of 15 network checks.
+
 ## What it is not
 
 - Not the Parrot desktop. There is no graphical screen, so tools that need
