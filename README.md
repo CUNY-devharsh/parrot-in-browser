@@ -20,7 +20,7 @@ page, https://cuny-devharsh.github.io/cyber-labs/.
 - QEMU 8.2.0 compiled to WebAssembly emulates the processor. The source is
   https://github.com/ktock/qemu-wasm plus the three patches in
   `browser-vm64/qemu/patches/`.
-- 512 MB of memory. The account is `user`, the password is `parrot`, and
+- 512 MB of memory for the machine. The tab that runs it holds about 1.1 GB after the start and about 1.5 GB after heavy work. The account is `user`, the password is `parrot`, and
   `sudo` does not ask for it.
 - Tools: gdb, strace, ltrace, binutils, radare2, yara, readpe, upx, gcc, g++,
   Java (JDK), Python 3 with pandas, numpy, matplotlib and flask, nmap, tshark,
@@ -97,6 +97,27 @@ Tested again on December 18, 2026, after the release, on the published site in C
 Browsers, tested on December 19, 2026 on Linux: in Edge 159 the machine passed 19 of 19 checks of the short test in the second run. In the first run it stopped answering once, as it sometimes does in Chrome too. The machine was not run in Firefox or in WebKit, the engine of Safari, because the 64-bit Kali, which has the same emulator, has trouble there: in Firefox it ran at about half its speed and stopped once with the browser out of memory for the emulator's compiled modules, and in WebKit the memory of the browser grew by about 300 MB every ten seconds of work. So this machine is for Chrome and Edge, and its page now says so to a visitor who comes with Firefox or Safari. The README of [cyber-labs](https://github.com/CUNY-devharsh/cyber-labs) has the table for all the machines.
 
 After this change was published, the short test passed again on the published site in Chrome: 19 of 19, and one call took 1.6 to 2.0 seconds. The note showed in Firefox and in WebKit, and not in Chrome.
+
+## Processor and memory of the tab
+
+Changed on December 23, 2026. Until then one tab of this machine kept more than one processor core busy when the machine did nothing, two cores when it worked, and held 1.8 GB of memory. Measured in Chrome on Linux on a two-core test computer, with the machine image of December 19 and the changed page and QEMU script laid over it:
+
+| | Before | After |
+| --- | --- | --- |
+| Processor, machine idle | 110 % of one core | 8 % |
+| Memory of the tab, half a minute after the start | 1,766 MB | 1,141 MB |
+| Highest memory of the tab while it starts | 1,827 MB | 1,450 MB |
+| Memory of the tab after eight typical tasks | not measured | 1,471 MB |
+| Time for those eight tasks | not measured | 169 s |
+
+What was changed, in short. The README of [cyber-labs](https://github.com/CUNY-devharsh/cyber-labs) has the full account, with the measurements on the 64-bit Kali, which has the same emulator:
+
+- QEMU waits when it has nothing to do. It used to ask the page about 1,400 times a second whether anything was ready. `browser-vm64/tools/patch-glue.py` changes the script that Emscripten wrote for QEMU (`out.js`) in the copy that goes on the site, and explains each change. The QEMU build itself is untouched.
+- The saved state, 250 MB unpacked, leaves the memory of the tab once the machine runs (`docs/vm64.js`).
+- QEMU's buffer for translated code is 128 MB, not 500 (`LAB_TB_MB` in `browser-vm64/make-state.py`).
+- The page keeps 64 unpacked disk pieces, not 320 (`docs/lab-disk.js`).
+
+With these changes this machine, the 64-bit Kali and the CTF Terminal ran together in one browser on the test computer with 8 GB and passed the 15 network checks between them.
 
 ## What it is not
 
