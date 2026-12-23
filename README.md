@@ -18,7 +18,7 @@ page, https://cuny-devharsh.github.io/cyber-labs/.
   archive, deb.parrot.sh.
 - The Parrot kernel (`linux-image-amd64` from the same archive).
 - QEMU 8.2.0 compiled to WebAssembly emulates the processor. The source is
-  https://github.com/ktock/qemu-wasm plus the three patches in
+  https://github.com/ktock/qemu-wasm plus the four patches in
   `browser-vm64/qemu/patches/`.
 - 512 MB of memory for the machine. The tab that runs it holds about 1.1 GB after the start and about 1.5 GB after heavy work. The account is `user`, the password is `parrot`, and
   `sudo` does not ask for it.
@@ -120,6 +120,8 @@ What was changed, in short. The README of [cyber-labs](https://github.com/CUNY-d
 With these changes this machine, the 64-bit Kali and the CTF Terminal ran together in one browser on the test computer with 8 GB and passed the 15 network checks between them.
 
 On the published site, after the workflow rebuilt the image on December 23, 2026 (image `e3a1185fe924538a`), in Chrome 159 on the same test computer: the machine ran 25 seconds after the page opened, the tab held 1,128 MB after the start and 1,386 MB after the eight tasks, the idle machine used 9 % of one core at first and 7 % later, and the eight tasks took 182 seconds. Parrot OS, the 64-bit Kali and the CTF Terminal in one browser passed 15 of 15 network checks.
+
+A further change, made on December 23, 2026: the emulator compiles a block of the machine's code to WebAssembly after 8,000 runs in its interpreter, not after 1,500 (`browser-vm64/qemu/patches/0004-wasm-backend-compile-a-block-after-8000-runs.patch`). Measured on the 64-bit Kali machine of cyber-labs, which runs on the same emulator, with a copy of the published emulator in which only this number was changed: the eight tasks took about 100 seconds instead of 163. The same changed copy with the published Parrot OS image: 104 seconds, where the published emulator had needed 169 to 182. The README of cyber-labs has the table.
 
 ## What it is not
 
